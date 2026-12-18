@@ -1,54 +1,85 @@
+<<<<<<< HEAD
 
+=======
+	
+>>>>>>> 0a876111c0674ba8282e417f86c52f7f61cb1c01
 `timescale 1ns/1ps
 
 module tb_axi_lite_slave;
 
+<<<<<<< HEAD
     // Clock and reset
+=======
+>>>>>>> 0a876111c0674ba8282e417f86c52f7f61cb1c01
     reg ACLK = 0;
     reg ARESETN = 0;
 
     always #5 ACLK = ~ACLK;
 
+<<<<<<< HEAD
     // AXI Write Address Channel
+=======
+>>>>>>> 0a876111c0674ba8282e417f86c52f7f61cb1c01
     reg [7:0] AWADDR;
     reg AWVALID;
     wire AWREADY;
 
+<<<<<<< HEAD
     // AXI Write Data Channel
+=======
+>>>>>>> 0a876111c0674ba8282e417f86c52f7f61cb1c01
     reg [31:0] WDATA;
     reg [3:0] WSTRB;
     reg WVALID;
     wire WREADY;
 
+<<<<<<< HEAD
     // AXI Write Response Channel
+=======
+>>>>>>> 0a876111c0674ba8282e417f86c52f7f61cb1c01
     wire [1:0] BRESP;
     wire BVALID;
     reg BREADY;
 
+<<<<<<< HEAD
     // AXI Read Address Channel
+=======
+>>>>>>> 0a876111c0674ba8282e417f86c52f7f61cb1c01
     reg [7:0] ARADDR;
     reg ARVALID;
     wire ARREADY;
 
+<<<<<<< HEAD
     // AXI Read Data Channel
+=======
+>>>>>>> 0a876111c0674ba8282e417f86c52f7f61cb1c01
     wire [31:0] RDATA;
     wire [1:0] RRESP;
     wire RVALID;
     reg RREADY;
 
+<<<<<<< HEAD
     // Register interface
+=======
+>>>>>>> 0a876111c0674ba8282e417f86c52f7f61cb1c01
     wire [7:0] reg_addr;
     wire reg_wr_en;
     wire reg_rd_en;
     wire [31:0] reg_wr_data;
     reg [31:0] reg_rd_data;
 
+<<<<<<< HEAD
     // Mock register bank
+=======
+>>>>>>> 0a876111c0674ba8282e417f86c52f7f61cb1c01
     reg [31:0] registers [0:4];
 
     integer i;
 
+<<<<<<< HEAD
     // DUT
+=======
+>>>>>>> 0a876111c0674ba8282e417f86c52f7f61cb1c01
     axi_lite_slave dut (
         .ACLK(ACLK),
         .ARESETN(ARESETN),
@@ -82,7 +113,11 @@ module tb_axi_lite_slave;
         .reg_rd_data(reg_rd_data)
     );
 
+<<<<<<< HEAD
     // Mock register bank: combinational read
+=======
+    // Mock register bank
+>>>>>>> 0a876111c0674ba8282e417f86c52f7f61cb1c01
     always @(*) begin
         case (reg_addr)
             8'h00: reg_rd_data = registers[0];
@@ -94,7 +129,10 @@ module tb_axi_lite_slave;
         endcase
     end
 
+<<<<<<< HEAD
     // Mock register bank: synchronous write
+=======
+>>>>>>> 0a876111c0674ba8282e417f86c52f7f61cb1c01
     always @(posedge ACLK) begin
         if (reg_wr_en) begin
             case (reg_addr)
@@ -107,6 +145,7 @@ module tb_axi_lite_slave;
         end
     end
 
+<<<<<<< HEAD
     // ------------------------------------------------
     // TASK 1: Send write address
     // ------------------------------------------------
@@ -116,12 +155,21 @@ module tb_axi_lite_slave;
 
             AWADDR = address;
             AWVALID = 1'b1;
+=======
+    // Send write address
+    task send_aw(input [7:0] address);
+        begin
+            @(negedge ACLK);
+            AWADDR = address;
+            AWVALID = 1;
+>>>>>>> 0a876111c0674ba8282e417f86c52f7f61cb1c01
 
             while (!AWREADY)
                 @(negedge ACLK);
 
             @(posedge ACLK);
             @(negedge ACLK);
+<<<<<<< HEAD
 
             AWVALID = 1'b0;
         end
@@ -140,12 +188,26 @@ module tb_axi_lite_slave;
             WDATA = data;
             WSTRB = strobe;
             WVALID = 1'b1;
+=======
+            AWVALID = 0;
+        end
+    endtask
+
+    // Send write data
+    task send_w(input [31:0] data, input [3:0] strobe);
+        begin
+            @(negedge ACLK);
+            WDATA = data;
+            WSTRB = strobe;
+            WVALID = 1;
+>>>>>>> 0a876111c0674ba8282e417f86c52f7f61cb1c01
 
             while (!WREADY)
                 @(negedge ACLK);
 
             @(posedge ACLK);
             @(negedge ACLK);
+<<<<<<< HEAD
 
             WVALID = 1'b0;
         end
@@ -184,12 +246,20 @@ module tb_axi_lite_slave;
     // TASK 4: Accept write response
     // Also checks BVALID stability
     // ------------------------------------------------
+=======
+            WVALID = 0;
+        end
+    endtask
+
+    // Wait for and accept write response
+>>>>>>> 0a876111c0674ba8282e417f86c52f7f61cb1c01
     task accept_b(input [1:0] expected);
         begin
             while (!BVALID)
                 @(negedge ACLK);
 
             if (BRESP !== expected)
+<<<<<<< HEAD
                 $fatal(1,
                     "Write response mismatch: got %b expected %b",
                     BRESP, expected
@@ -232,19 +302,54 @@ module tb_axi_lite_slave;
 
             ARADDR = address;
             ARVALID = 1'b1;
+=======
+                $fatal(1, "Write response mismatch: got %b expected %b",
+                       BRESP, expected);
+
+            repeat (3) begin
+    @(negedge ACLK);
+
+    if (!RVALID)
+        $fatal(1, "RVALID did not remain asserted");
+
+    if (RDATA !== expected_data)
+        $fatal(1, "RDATA changed while RREADY was low");
+end
+
+            BREADY = 1;
+            @(posedge ACLK);
+            @(negedge ACLK);
+            BREADY = 0;
+        end
+    endtask
+
+    // Perform a read
+    task read_register(input [7:0] address,
+                       input [31:0] expected_data,
+                       input [1:0] expected_response);
+        begin
+            @(negedge ACLK);
+            ARADDR = address;
+            ARVALID = 1;
+>>>>>>> 0a876111c0674ba8282e417f86c52f7f61cb1c01
 
             while (!ARREADY)
                 @(negedge ACLK);
 
             @(posedge ACLK);
             @(negedge ACLK);
+<<<<<<< HEAD
 
             ARVALID = 1'b0;
+=======
+            ARVALID = 0;
+>>>>>>> 0a876111c0674ba8282e417f86c52f7f61cb1c01
 
             while (!RVALID)
                 @(negedge ACLK);
 
             if (RRESP !== expected_response)
+<<<<<<< HEAD
                 $fatal(1,
                     "Read response mismatch: got %b expected %b",
                     RRESP, expected_response
@@ -324,6 +429,49 @@ module tb_axi_lite_slave;
             4'b1111
         );
 
+=======
+                $fatal(1, "Read response mismatch");
+
+            if (RDATA !== expected_data)
+                $fatal(1, "Read data mismatch: got %h expected %h",
+                       RDATA, expected_data);
+
+            repeat (3) begin
+                @(negedge ACLK);
+                if (!RVALID)
+                    $fatal(1, "RVALID did not remain asserted");
+            end
+
+            RREADY = 1;
+            @(posedge ACLK);
+            @(negedge ACLK);
+            RREADY = 0;
+        end
+    endtask
+
+    initial begin
+
+        AWADDR = 0;
+        AWVALID = 0;
+        WDATA = 0;
+        WSTRB = 0;
+        WVALID = 0;
+        BREADY = 0;
+        ARADDR = 0;
+        ARVALID = 0;
+        RREADY = 0;
+
+        for (i = 0; i < 5; i = i + 1)
+            registers[i] = 0;
+
+        repeat (3) @(posedge ACLK);
+        @(negedge ACLK);
+        ARESETN = 1;
+
+        // TEST 1: AW arrives before W
+        send_aw(8'h08);
+        send_w(32'h0000000D, 4'b1111);
+>>>>>>> 0a876111c0674ba8282e417f86c52f7f61cb1c01
         accept_b(2'b00);
 
         if (registers[2] !== 32'h0000000D)
@@ -331,6 +479,7 @@ module tb_axi_lite_slave;
 
         $display("PASS: AW before W");
 
+<<<<<<< HEAD
         // --------------------------------------------
         // TEST 2: W arrives before AW
         // --------------------------------------------
@@ -341,6 +490,11 @@ module tb_axi_lite_slave;
 
         send_aw(8'h00);
 
+=======
+        // TEST 2: W arrives before AW
+        send_w(32'h12345678, 4'b1111);
+        send_aw(8'h00);
+>>>>>>> 0a876111c0674ba8282e417f86c52f7f61cb1c01
         accept_b(2'b00);
 
         if (registers[0] !== 32'h12345678)
@@ -348,6 +502,7 @@ module tb_axi_lite_slave;
 
         $display("PASS: W before AW");
 
+<<<<<<< HEAD
         // --------------------------------------------
         // TEST 3: AW and W arrive together
         // --------------------------------------------
@@ -385,10 +540,20 @@ module tb_axi_lite_slave;
             4'b1111
         );
 
+=======
+        // TEST 3: Read register
+        read_register(8'h08, 32'h0000000D, 2'b00);
+        $display("PASS: AXI read");
+
+        // TEST 4: Invalid write address
+        send_aw(8'h20);
+        send_w(32'hAAAAAAAA, 4'b1111);
+>>>>>>> 0a876111c0674ba8282e417f86c52f7f61cb1c01
         accept_b(2'b11);
 
         $display("PASS: Invalid write address");
 
+<<<<<<< HEAD
         // --------------------------------------------
         // TEST 6: Partial write rejected
         // --------------------------------------------
@@ -511,6 +676,19 @@ $display("PASS: Write to read-only register rejected");
         // --------------------------------------------
         // FINAL RESULT
         // --------------------------------------------
+=======
+        // TEST 5: Partial write
+        send_aw(8'h08);
+        send_w(32'hFFFFFFFF, 4'b0011);
+        accept_b(2'b10);
+
+        $display("PASS: Partial write rejected");
+
+        // TEST 6: Invalid read address
+        read_register(8'h20, 32'd0, 2'b11);
+        $display("PASS: Invalid read address");
+
+>>>>>>> 0a876111c0674ba8282e417f86c52f7f61cb1c01
         $display("--------------------------------");
         $display("ALL AXI TESTS PASSED");
         $display("--------------------------------");
@@ -518,6 +696,7 @@ $display("PASS: Write to read-only register rejected");
         $finish;
     end
 
+<<<<<<< HEAD
     // Simulation timeout protection
     initial begin
         #100000;
@@ -525,5 +704,7 @@ $display("PASS: Write to read-only register rejected");
         $fatal(1, "Simulation timeout!");
     end
 
+=======
+>>>>>>> 0a876111c0674ba8282e417f86c52f7f61cb1c01
 endmodule
 
