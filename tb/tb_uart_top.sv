@@ -2,10 +2,13 @@
 `timescale 1ns/1ps
 
 module tb_uart_top;
+<<<<<<< HEAD
     initial begin
         $dumpfile("sim/uart_top.vcd");
         $dumpvars(0, tb_uart_top);
     end
+=======
+>>>>>>> 7248a1491418cb709f5d77d914752d3d67b3b0cd
 
     reg clk;
     reg rst_n;
@@ -37,17 +40,27 @@ module tb_uart_top;
     wire RVALID;
     reg RREADY;
 
+<<<<<<< HEAD
     // UART interface
     wire uart_txd;
     wire uart_rxd;
     wire irq;
 
     // Loopback connection
+=======
+    // UART signals
+    wire uart_txd;
+    wire irq;
+
+    // Loopback connection
+    wire uart_rxd;
+>>>>>>> 7248a1491418cb709f5d77d914752d3d67b3b0cd
     assign uart_rxd = uart_txd;
 
     integer timeout_count;
     integer irq_seen;
 
+<<<<<<< HEAD
     reg [31:0] read_value;
     // BURST SCOREBOARD TEST
 
@@ -94,6 +107,9 @@ module tb_uart_top;
     // DUT INSTANTIATION
     // --------------------------------------------
 
+=======
+    // DUT
+>>>>>>> 7248a1491418cb709f5d77d914752d3d67b3b0cd
     uart_top dut (
 
         .clk(clk),
@@ -128,6 +144,7 @@ module tb_uart_top;
 
     );
 
+<<<<<<< HEAD
     // --------------------------------------------
     // CLOCK GENERATION: 100 MHz
     // --------------------------------------------
@@ -143,6 +160,15 @@ module tb_uart_top;
         if (irq)
             irq_seen = 1;
 
+=======
+    // Clock generation: 100 MHz
+    always #5 clk = ~clk;
+
+    // Monitor interrupt events
+    always @(posedge clk) begin
+        if (irq)
+            irq_seen = 1;
+>>>>>>> 7248a1491418cb709f5d77d914752d3d67b3b0cd
     end
 
     // --------------------------------------------
@@ -165,7 +191,11 @@ module tb_uart_top;
             WSTRB   = 4'b1111;
             WVALID  = 1'b1;
 
+<<<<<<< HEAD
             // Wait for both channels to be ready
+=======
+            // Wait until both channels are ready
+>>>>>>> 7248a1491418cb709f5d77d914752d3d67b3b0cd
             while (!(AWREADY && WREADY))
                 @(negedge clk);
 
@@ -176,6 +206,7 @@ module tb_uart_top;
             WVALID  = 1'b0;
 
             // Wait for write response
+<<<<<<< HEAD
             timeout_count = 0;
 
             while (!BVALID && timeout_count < 100) begin
@@ -192,6 +223,13 @@ module tb_uart_top;
             if (BRESP !== 2'b00) begin
                 $display("FAIL: AXI write response at address %h",
                          address);
+=======
+            while (!BVALID)
+                @(negedge clk);
+
+            if (BRESP !== 2'b00) begin
+                $display("FAIL: AXI write response at address %h", address);
+>>>>>>> 7248a1491418cb709f5d77d914752d3d67b3b0cd
                 $finish;
             end
 
@@ -231,6 +269,7 @@ module tb_uart_top;
             ARVALID = 1'b0;
 
             // Wait for read response
+<<<<<<< HEAD
             timeout_count = 0;
 
             while (!RVALID && timeout_count < 100) begin
@@ -247,6 +286,13 @@ module tb_uart_top;
             if (RRESP !== 2'b00) begin
                 $display("FAIL: AXI read response at address %h",
                          address);
+=======
+            while (!RVALID)
+                @(negedge clk);
+
+            if (RRESP !== 2'b00) begin
+                $display("FAIL: AXI read response at address %h", address);
+>>>>>>> 7248a1491418cb709f5d77d914752d3d67b3b0cd
                 $finish;
             end
 
@@ -264,6 +310,7 @@ module tb_uart_top;
     endtask
 
     // --------------------------------------------
+<<<<<<< HEAD
     // UART LOOPBACK TEST TASK
     // --------------------------------------------
 
@@ -351,59 +398,117 @@ module tb_uart_top;
 
         irq_seen = 0;
         timeout_count = 0;
+=======
+    // MAIN TEST
+    // --------------------------------------------
+
+    reg [31:0] read_value;
+
+    initial begin
+
+        clk = 0;
+        rst_n = 0;
+
+        AWADDR = 0;
+        AWVALID = 0;
+
+        WDATA = 0;
+        WSTRB = 0;
+        WVALID = 0;
+
+        BREADY = 0;
+
+        ARADDR = 0;
+        ARVALID = 0;
+        RREADY = 0;
+
+        irq_seen = 0;
+>>>>>>> 7248a1491418cb709f5d77d914752d3d67b3b0cd
 
         $display("----------------------------------");
         $display(" UART TOP-LEVEL LOOPBACK TEST");
         $display("----------------------------------");
 
+<<<<<<< HEAD
         // TEST 1: RESET
+=======
+        // TEST 1: Reset
+>>>>>>> 7248a1491418cb709f5d77d914752d3d67b3b0cd
 
         repeat (5) @(posedge clk);
 
         @(negedge clk);
+<<<<<<< HEAD
         rst_n = 1'b1;
+=======
+        rst_n = 1;
+>>>>>>> 7248a1491418cb709f5d77d914752d3d67b3b0cd
 
         repeat (3) @(posedge clk);
 
         if (uart_txd !== 1'b1) begin
+<<<<<<< HEAD
 
             $display("FAIL: UART TX reset state");
             $finish;
 
+=======
+            $display("FAIL: UART TX reset state");
+            $finish;
+>>>>>>> 7248a1491418cb709f5d77d914752d3d67b3b0cd
         end
 
         $display("PASS: Reset test");
 
+<<<<<<< HEAD
         // TEST 2: BAUD DIVISOR
+=======
+        // TEST 2: Configure baud divisor
+>>>>>>> 7248a1491418cb709f5d77d914752d3d67b3b0cd
 
         axi_write(8'h08, 32'd13);
 
         axi_read(8'h08, read_value);
 
         if (read_value !== 32'd13) begin
+<<<<<<< HEAD
 
             $display("FAIL: Baud divisor configuration");
             $finish;
 
+=======
+            $display("FAIL: Baud divisor configuration");
+            $finish;
+>>>>>>> 7248a1491418cb709f5d77d914752d3d67b3b0cd
         end
 
         $display("PASS: Baud divisor configuration");
 
+<<<<<<< HEAD
         // TEST 3: UART ENABLE
+=======
+        // TEST 3: Enable UART, TX and RX
+>>>>>>> 7248a1491418cb709f5d77d914752d3d67b3b0cd
 
         axi_write(8'h00, 32'h00000007);
 
         axi_read(8'h00, read_value);
 
         if (read_value !== 32'h00000007) begin
+<<<<<<< HEAD
 
             $display("FAIL: UART enable configuration");
             $finish;
 
+=======
+            $display("FAIL: UART enable configuration");
+            $finish;
+>>>>>>> 7248a1491418cb709f5d77d914752d3d67b3b0cd
         end
 
         $display("PASS: UART TX/RX enable");
 
+<<<<<<< HEAD
         // TEST 4: DIFFERENT DATA PATTERNS
 
         uart_loopback_test(8'h00);
@@ -431,10 +536,51 @@ module tb_uart_top;
         if (irq_seen !== 1) begin
 
             $display("FAIL: Interrupt was not generated");
+=======
+        // TEST 4: Transmit byte 0xA5
+
+        $display("INFO: Transmitting 0xA5");
+
+        axi_write(8'h0C, 32'h000000A5);
+
+        // Wait for receiver to validate the byte
+        timeout_count = 0;
+
+        while ((dut.rx_valid !== 1'b1) &&
+               (timeout_count < 5000)) begin
+
+            @(posedge clk);
+            timeout_count = timeout_count + 1;
+
+        end
+
+        if (dut.rx_valid !== 1'b1) begin
+            $display("FAIL: UART receive timeout");
+            $finish;
+        end
+
+        // Allow register bank to capture RX data
+        @(posedge clk);
+        @(negedge clk);
+
+        $display("PASS: UART loopback reception");
+
+        // TEST 5: Read received data through AXI
+
+        axi_read(8'h10, read_value);
+
+        if (read_value[7:0] !== 8'hA5) begin
+
+            $display("FAIL: RX data mismatch");
+            $display("Expected: A5");
+            $display("Received: %h", read_value[7:0]);
+
+>>>>>>> 7248a1491418cb709f5d77d914752d3d67b3b0cd
             $finish;
 
         end
 
+<<<<<<< HEAD
         $display("PASS: Interrupt generation");
 
 
@@ -499,6 +645,20 @@ module tb_uart_top;
         $display("PASS: Burst scoreboard 5/5");
 
         // FINAL RESULT
+=======
+        $display("PASS: AXI RX_DATA verification");
+
+        // TEST 6: Interrupt generation
+
+        if (irq_seen !== 1) begin
+            $display("FAIL: Interrupt was not generated");
+            $finish;
+        end
+
+        $display("PASS: Interrupt generation");
+
+        // Final result
+>>>>>>> 7248a1491418cb709f5d77d914752d3d67b3b0cd
 
         $display("----------------------------------");
         $display(" ALL UART TOP-LEVEL TESTS PASSED");
@@ -508,6 +668,7 @@ module tb_uart_top;
 
     end
 
+<<<<<<< HEAD
     // --------------------------------------------
     // GLOBAL SIMULATION TIMEOUT
     // --------------------------------------------
@@ -523,3 +684,6 @@ module tb_uart_top;
 
 endmodule
 
+=======
+endmodule
+>>>>>>> 7248a1491418cb709f5d77d914752d3d67b3b0cd
