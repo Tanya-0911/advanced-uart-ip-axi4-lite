@@ -32,6 +32,12 @@ module fifo #(
 
     assign full  = (count == DEPTH);
     assign empty = (count == 0);
+    
+      wire rd_accept;
+wire wr_accept;
+
+assign rd_accept = rd_en && !empty;
+assign wr_accept = wr_en && (!full || rd_accept);
 
     // FIFO operation
 
@@ -48,7 +54,7 @@ module fifo #(
 
         else begin
 
-            case ({wr_en && !full, rd_en && !empty})
+            case ({wr_accept, rd_accept})
 
                 // Write only
 

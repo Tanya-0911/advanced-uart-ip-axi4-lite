@@ -32,6 +32,8 @@ module tb_fifo;
     // Clock generation
     always #5 clk = ~clk;
 
+    integer i;
+
     initial begin
 
         $dumpfile("sim/fifo.vcd");
@@ -43,7 +45,10 @@ module tb_fifo;
         rd_en = 0;
         din = 0;
 
-        // Reset
+        // ----------------------------------------
+        // RESET TEST
+        // ----------------------------------------
+
         #12;
         rst_n = 1;
         #3;
@@ -53,8 +58,11 @@ module tb_fifo;
 
         $display("PASS: Reset test");
 
-        // Write 16 entries
-        for (integer i = 0; i < 16; i = i + 1) begin
+        // ----------------------------------------
+        // WRITE 16 ENTRIES
+        // ----------------------------------------
+
+        for (i = 0; i < 16; i = i + 1) begin
             @(negedge clk);
             wr_en = 1;
             din = i + 1;
@@ -64,32 +72,73 @@ module tb_fifo;
         wr_en = 0;
 
         if (!full || count != 16)
-            $fatal(1, "FAIL: Full flag test");
+            $fatal(1, "FAIL: FIFO full test");
 
         $display("PASS: FIFO full test");
 
-        // Read 16 entries
-        for (integer i = 0; i < 16; i = i + 1) begin
+        // ----------------------------------------
+        // FULL FIFO SIMULTANEOUS READ/WRITE
+        // ----------------------------------------
+
+        @(negedge clk);
+        wr_en = 1;
+        rd_en = 1;
+        din = 8'hEE;
+
+        @(posedge clk);
+        #1;
+
+        if (dout !== 8'h01)
+            $fatal(1, "FAIL: Full FIFO simultaneous read data incorrect");
+
+        if (count != 16 || !full)
+            $fatal(1, "FAIL: FIFO count/full incorrect after simultaneous operation");
+
+        $display("PASS: Full FIFO simultaneous read/write");
+
+        @(negedge clk);
+        wr_en = 0;
+        rd_en = 0;
+
+        // ----------------------------------------
+        // READ ALL 16 ENTRIES
+        // Expected: 02, 03, ... 10, EE
+        // ----------------------------------------
+
+        for (i = 0; i < 16; i = i + 1) begin
+
             @(negedge clk);
             rd_en = 1;
 
             @(posedge clk);
             #1;
 
-            if (dout !== i + 1)
-                $fatal(1, "FAIL: Data mismatch at %0d", i);
+            if (i < 15) begin
+                if (dout !== (i + 2))
+                    $fatal(1,
+                        "FAIL: Data mismatch at %0d. Expected %h, got %h",
+                        i, i + 2, dout);
+            end
+            else begin
+                if (dout !== 8'hEE)
+                    $fatal(1, "FAIL: Final replacement byte incorrect");
+            end
+
         end
 
         @(negedge clk);
         rd_en = 0;
 
         if (!empty || count != 0)
-            $fatal(1, "FAIL: Empty flag test");
+            $fatal(1, "FAIL: FIFO empty test");
 
         $display("PASS: FIFO empty test");
-                // Simultaneous read and write test
 
-        // First write one value
+        // ----------------------------------------
+        // NORMAL SIMULTANEOUS READ/WRITE
+        // ----------------------------------------
+
+        // Write initial value
         @(negedge clk);
         wr_en = 1;
         rd_en = 0;
@@ -101,7 +150,7 @@ module tb_fifo;
         if (count != 1)
             $fatal(1, "FAIL: Initial write before simultaneous test");
 
-        // Read old value and write new value simultaneously
+        // Read A1 and write B2 simultaneously
         @(negedge clk);
         wr_en = 1;
         rd_en = 1;
@@ -118,7 +167,7 @@ module tb_fifo;
 
         $display("PASS: Simultaneous read/write test");
 
-        // Read the newly written value
+        // Read newly written B2
         @(negedge clk);
         wr_en = 0;
         rd_en = 1;
@@ -134,9 +183,20 @@ module tb_fifo;
 
         @(negedge clk);
         rd_en = 0;
-        $display("ALL TESTS COMPLETED");
+
+        $display("PASS: FIFO final empty test");
+
+        // ----------------------------------------
+        // FINAL RESULT
+        // ----------------------------------------
+
+        $display("----------------------------------");
+        $display(" ALL FIFO TESTS PASSED");
+        $display("----------------------------------");
+
         $finish;
 
     end
 
 endmodule
+
