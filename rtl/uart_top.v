@@ -2,6 +2,11 @@
 `timescale 1ns/1ps
 
 module uart_top (
+<<<<<<< HEAD
+=======
+
+    // System interface
+>>>>>>> ccc7284963c1d644b0d4ce78392108e9fcc258ce
     input wire clk,
     input wire rst_n,
 
@@ -38,10 +43,18 @@ module uart_top (
 
     // Interrupt
     output wire irq
+<<<<<<< HEAD
 );
 
     // ------------------------------------------------
     // AXI register interface
+=======
+
+);
+
+    // ------------------------------------------------
+    // Internal AXI register interface
+>>>>>>> ccc7284963c1d644b0d4ce78392108e9fcc258ce
     // ------------------------------------------------
 
     wire [7:0] reg_addr;
@@ -51,14 +64,27 @@ module uart_top (
     wire [31:0] reg_rd_data;
 
     // ------------------------------------------------
+<<<<<<< HEAD
     // UART control registers
+=======
+    // UART register outputs
+>>>>>>> ccc7284963c1d644b0d4ce78392108e9fcc258ce
     // ------------------------------------------------
 
     wire uart_enable;
     wire tx_enable;
     wire rx_enable;
+<<<<<<< HEAD
     wire [31:0] baud_div;
 
+=======
+
+    wire [31:0] baud_div;
+
+    wire tx_start;
+    wire [7:0] tx_data;
+
+>>>>>>> ccc7284963c1d644b0d4ce78392108e9fcc258ce
     wire rx_data_read;
 
     // ------------------------------------------------
@@ -67,6 +93,7 @@ module uart_top (
 
     wire tx_busy;
     wire rx_busy;
+<<<<<<< HEAD
     wire tx_done;
     wire rx_valid;
     wire framing_error;
@@ -105,6 +132,16 @@ module uart_top (
     assign tx_fifo_rd_en = tx_fifo_rd_en_reg;
 
     // ------------------------------------------------
+=======
+
+    wire tx_done;
+    wire rx_valid;
+    wire framing_error;
+
+    wire [7:0] rx_data;
+
+    // ------------------------------------------------
+>>>>>>> ccc7284963c1d644b0d4ce78392108e9fcc258ce
     // Baud generator
     // ------------------------------------------------
 
@@ -115,6 +152,10 @@ module uart_top (
     // ------------------------------------------------
 
     axi_lite_slave axi_slave (
+<<<<<<< HEAD
+=======
+
+>>>>>>> ccc7284963c1d644b0d4ce78392108e9fcc258ce
         .ACLK(clk),
         .ARESETN(rst_n),
 
@@ -145,6 +186,10 @@ module uart_top (
         .reg_rd_en(reg_rd_en),
         .reg_wr_data(reg_wr_data),
         .reg_rd_data(reg_rd_data)
+<<<<<<< HEAD
+=======
+
+>>>>>>> ccc7284963c1d644b0d4ce78392108e9fcc258ce
     );
 
     // ------------------------------------------------
@@ -152,6 +197,10 @@ module uart_top (
     // ------------------------------------------------
 
     uart_registers registers (
+<<<<<<< HEAD
+=======
+
+>>>>>>> ccc7284963c1d644b0d4ce78392108e9fcc258ce
         .clk(clk),
         .rst_n(rst_n),
 
@@ -167,6 +216,7 @@ module uart_top (
         .rx_valid(rx_valid),
         .framing_error(framing_error),
 
+<<<<<<< HEAD
         .tx_fifo_full(tx_fifo_full),
         .tx_fifo_empty(tx_fifo_empty),
         .tx_fifo_count(tx_fifo_count),
@@ -174,11 +224,14 @@ module uart_top (
         .tx_fifo_wr_en(tx_fifo_wr_en),
         .tx_fifo_din(tx_fifo_din),
 
+=======
+>>>>>>> ccc7284963c1d644b0d4ce78392108e9fcc258ce
         .uart_enable(uart_enable),
         .tx_enable(tx_enable),
         .rx_enable(rx_enable),
         .baud_div(baud_div),
 
+<<<<<<< HEAD
         .rx_data(rx_data),
         .rx_data_read(rx_data_read)
     );
@@ -265,10 +318,25 @@ module uart_top (
     end
 
     // ------------------------------------------------
+=======
+        .tx_start(tx_start),
+        .tx_data(tx_data),
+
+        .rx_data(rx_data),
+        .rx_data_read(rx_data_read)
+
+    );
+
+    // ------------------------------------------------
+>>>>>>> ccc7284963c1d644b0d4ce78392108e9fcc258ce
     // Baud Generator
     // ------------------------------------------------
 
     baud_generator baud_gen (
+<<<<<<< HEAD
+=======
+
+>>>>>>> ccc7284963c1d644b0d4ce78392108e9fcc258ce
         .clk(clk),
         .rst_n(rst_n),
 
@@ -276,6 +344,10 @@ module uart_top (
         .divisor(baud_div),
 
         .baud_tick(baud_tick)
+<<<<<<< HEAD
+=======
+
+>>>>>>> ccc7284963c1d644b0d4ce78392108e9fcc258ce
     );
 
     // ------------------------------------------------
@@ -283,6 +355,10 @@ module uart_top (
     // ------------------------------------------------
 
     uart_tx transmitter (
+<<<<<<< HEAD
+=======
+
+>>>>>>> ccc7284963c1d644b0d4ce78392108e9fcc258ce
         .clk(clk),
         .rst_n(rst_n),
         .baud_tick(baud_tick),
@@ -293,18 +369,32 @@ module uart_top (
         .txd(uart_txd),
         .tx_busy(tx_busy),
         .tx_done(tx_done)
+<<<<<<< HEAD
+=======
+
+>>>>>>> ccc7284963c1d644b0d4ce78392108e9fcc258ce
     );
 
     // ------------------------------------------------
     // UART Receiver
     // ------------------------------------------------
 
+<<<<<<< HEAD
+=======
+    // Keep the RX input idle-high while reception is
+    // disabled. The receiver itself has no enable port.
+
+>>>>>>> ccc7284963c1d644b0d4ce78392108e9fcc258ce
     wire rx_input;
 
     assign rx_input =
         (uart_enable && rx_enable) ? uart_rxd : 1'b1;
 
     uart_rx receiver (
+<<<<<<< HEAD
+=======
+
+>>>>>>> ccc7284963c1d644b0d4ce78392108e9fcc258ce
         .clk(clk),
         .rst_n(rst_n),
 
@@ -315,6 +405,10 @@ module uart_top (
         .rx_valid(rx_valid),
         .framing_error(framing_error),
         .rx_busy(rx_busy)
+<<<<<<< HEAD
+=======
+
+>>>>>>> ccc7284963c1d644b0d4ce78392108e9fcc258ce
     );
 
     // ------------------------------------------------
@@ -322,6 +416,10 @@ module uart_top (
     // ------------------------------------------------
 
     interrupt_controller interrupt_ctrl (
+<<<<<<< HEAD
+=======
+
+>>>>>>> ccc7284963c1d644b0d4ce78392108e9fcc258ce
         .clk(clk),
         .rst_n(rst_n),
 
@@ -330,6 +428,10 @@ module uart_top (
         .framing_error(framing_error),
 
         .irq(irq)
+<<<<<<< HEAD
+=======
+
+>>>>>>> ccc7284963c1d644b0d4ce78392108e9fcc258ce
     );
 
 endmodule

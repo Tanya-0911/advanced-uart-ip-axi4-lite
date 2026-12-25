@@ -1,4 +1,11 @@
 `timescale 1ns/1ps
+<<<<<<< HEAD
+=======
+<<<<<<< HEAD
+=======
+module uart_tx (
+>>>>>>> 7248a1491418cb709f5d77d914752d3d67b3b0cd
+>>>>>>> ccc7284963c1d644b0d4ce78392108e9fcc258ce
 
 module uart_tx (
     input wire clk,
