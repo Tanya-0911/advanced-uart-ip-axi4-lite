@@ -2,8 +2,6 @@
 `timescale 1ns/1ps
 
 module uart_top (
-
-    // System interface
     input wire clk,
     input wire rst_n,
 
@@ -40,11 +38,10 @@ module uart_top (
 
     // Interrupt
     output wire irq
-
 );
 
     // ------------------------------------------------
-    // Internal AXI register interface
+    // AXI register interface
     // ------------------------------------------------
 
     wire [7:0] reg_addr;
@@ -54,17 +51,13 @@ module uart_top (
     wire [31:0] reg_rd_data;
 
     // ------------------------------------------------
-    // UART register outputs
+    // UART control registers
     // ------------------------------------------------
 
     wire uart_enable;
     wire tx_enable;
     wire rx_enable;
-
     wire [31:0] baud_div;
-
-    wire tx_start;
-    wire [7:0] tx_data;
 
     wire rx_data_read;
 
@@ -74,12 +67,42 @@ module uart_top (
 
     wire tx_busy;
     wire rx_busy;
-
     wire tx_done;
     wire rx_valid;
     wire framing_error;
-
     wire [7:0] rx_data;
+
+    // ------------------------------------------------
+    // TX FIFO signals
+    // ------------------------------------------------
+
+    wire tx_fifo_wr_en;
+    wire [7:0] tx_fifo_din;
+
+    wire tx_fifo_rd_en;
+    wire [7:0] tx_fifo_dout;
+
+    wire tx_fifo_full;
+    wire tx_fifo_empty;
+    wire [4:0] tx_fifo_count;
+
+    // ------------------------------------------------
+    // TX controller signals
+    // ------------------------------------------------
+
+    reg tx_start;
+    reg [7:0] tx_data;
+
+    localparam TX_IDLE          = 3'd0;
+    localparam TX_WAIT_FIFO     = 3'd1;
+    localparam TX_START         = 3'd2;
+    localparam TX_WAIT_BUSY_HIGH = 3'd3;
+    localparam TX_WAIT_BUSY_LOW  = 3'd4;
+
+    reg [2:0] tx_state;
+    reg tx_fifo_rd_en_reg;
+
+    assign tx_fifo_rd_en = tx_fifo_rd_en_reg;
 
     // ------------------------------------------------
     // Baud generator
@@ -92,7 +115,6 @@ module uart_top (
     // ------------------------------------------------
 
     axi_lite_slave axi_slave (
-
         .ACLK(clk),
         .ARESETN(rst_n),
 
@@ -123,7 +145,6 @@ module uart_top (
         .reg_rd_en(reg_rd_en),
         .reg_wr_data(reg_wr_data),
         .reg_rd_data(reg_rd_data)
-
     );
 
     // ------------------------------------------------
@@ -131,7 +152,6 @@ module uart_top (
     // ------------------------------------------------
 
     uart_registers registers (
-
         .clk(clk),
         .rst_n(rst_n),
 
@@ -147,25 +167,108 @@ module uart_top (
         .rx_valid(rx_valid),
         .framing_error(framing_error),
 
+        .tx_fifo_full(tx_fifo_full),
+        .tx_fifo_empty(tx_fifo_empty),
+        .tx_fifo_count(tx_fifo_count),
+
+        .tx_fifo_wr_en(tx_fifo_wr_en),
+        .tx_fifo_din(tx_fifo_din),
+
         .uart_enable(uart_enable),
         .tx_enable(tx_enable),
         .rx_enable(rx_enable),
         .baud_div(baud_div),
 
-        .tx_start(tx_start),
-        .tx_data(tx_data),
-
         .rx_data(rx_data),
         .rx_data_read(rx_data_read)
-
     );
+
+    // ------------------------------------------------
+    // TX FIFO
+    // ------------------------------------------------
+
+    fifo #(
+        .DATA_WIDTH(8),
+        .DEPTH(16)
+    ) tx_fifo (
+        .clk(clk),
+        .rst_n(rst_n),
+
+        .wr_en(tx_fifo_wr_en),
+        .rd_en(tx_fifo_rd_en),
+
+        .din(tx_fifo_din),
+        .dout(tx_fifo_dout),
+
+        .full(tx_fifo_full),
+        .empty(tx_fifo_empty),
+        .count(tx_fifo_count)
+    );
+
+    // ------------------------------------------------
+    // TX FIFO Controller
+    // ------------------------------------------------
+
+    always @(posedge clk or negedge rst_n) begin
+        if (!rst_n) begin
+            tx_state          <= TX_IDLE;
+            tx_fifo_rd_en_reg <= 1'b0;
+            tx_start           <= 1'b0;
+            tx_data            <= 8'd0;
+        end
+        else begin
+            // Default pulse values
+            tx_fifo_rd_en_reg <= 1'b0;
+            tx_start           <= 1'b0;
+
+            case (tx_state)
+
+                TX_IDLE: begin
+                    if (uart_enable && tx_enable &&
+                        !tx_busy && !tx_fifo_empty) begin
+
+                        tx_fifo_rd_en_reg <= 1'b1;
+                        tx_state <= TX_WAIT_FIFO;
+                    end
+                end
+
+                TX_WAIT_FIFO: begin
+                    // FIFO updates dout on the read edge.
+                    // The data is available after this edge.
+                    tx_state <= TX_START;
+                end
+
+                TX_START: begin
+                    tx_data  <= tx_fifo_dout;
+                    tx_start <= 1'b1;
+                    tx_state <= TX_WAIT_BUSY_HIGH;
+                end
+
+                TX_WAIT_BUSY_HIGH: begin
+                    // Wait until transmitter accepts tx_start.
+                    if (tx_busy)
+                        tx_state <= TX_WAIT_BUSY_LOW;
+                end
+
+                TX_WAIT_BUSY_LOW: begin
+                    // Wait until the complete frame is transmitted.
+                    if (!tx_busy)
+                        tx_state <= TX_IDLE;
+                end
+
+                default: begin
+                    tx_state <= TX_IDLE;
+                end
+
+            endcase
+        end
+    end
 
     // ------------------------------------------------
     // Baud Generator
     // ------------------------------------------------
 
     baud_generator baud_gen (
-
         .clk(clk),
         .rst_n(rst_n),
 
@@ -173,7 +276,6 @@ module uart_top (
         .divisor(baud_div),
 
         .baud_tick(baud_tick)
-
     );
 
     // ------------------------------------------------
@@ -181,7 +283,6 @@ module uart_top (
     // ------------------------------------------------
 
     uart_tx transmitter (
-
         .clk(clk),
         .rst_n(rst_n),
         .baud_tick(baud_tick),
@@ -192,15 +293,11 @@ module uart_top (
         .txd(uart_txd),
         .tx_busy(tx_busy),
         .tx_done(tx_done)
-
     );
 
     // ------------------------------------------------
     // UART Receiver
     // ------------------------------------------------
-
-    // Keep the RX input idle-high while reception is
-    // disabled. The receiver itself has no enable port.
 
     wire rx_input;
 
@@ -208,7 +305,6 @@ module uart_top (
         (uart_enable && rx_enable) ? uart_rxd : 1'b1;
 
     uart_rx receiver (
-
         .clk(clk),
         .rst_n(rst_n),
 
@@ -219,7 +315,6 @@ module uart_top (
         .rx_valid(rx_valid),
         .framing_error(framing_error),
         .rx_busy(rx_busy)
-
     );
 
     // ------------------------------------------------
@@ -227,7 +322,6 @@ module uart_top (
     // ------------------------------------------------
 
     interrupt_controller interrupt_ctrl (
-
         .clk(clk),
         .rst_n(rst_n),
 
@@ -236,7 +330,6 @@ module uart_top (
         .framing_error(framing_error),
 
         .irq(irq)
-
     );
 
 endmodule
